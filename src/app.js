@@ -1,0 +1,37 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import slidesRoutes from "./routes/slidesRoute.js";
+import deckRoutes from "./routes/decksRoute.js";
+import db from "./db/db.js";
+import authRoutes from "./routes/authRoutes.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import publicRoutes from "./routes/publicRoutes.js";
+
+dotenv.config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use("/api/slides", slidesRoutes);
+app.use("/api/decks", deckRoutes);
+app.use("/api/users", authRoutes);
+app.use("/api/public", publicRoutes);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
+// Test DB connection on startup
+db.connect()
+    .then(client => {
+        console.log("✅ Connected to PostgreSQL");
+        client.release();
+    })
+    .catch(err => console.error("❌ PostgreSQL connection error:", err.stack));
+
+// Start server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
